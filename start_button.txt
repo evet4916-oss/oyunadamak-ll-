@@ -1,0 +1,72 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(Button))]
+public class start_button : MonoBehaviour
+{
+    [Header("Sahne Ayari")]
+    [SerializeField] private string gameSceneName = "GameScene";
+    [SerializeField] private float loadDelay = 0.05f;
+
+    [Header("Opsiyonel Gorsel / Ses")]
+    [SerializeField] private AudioSource clickAudioSource;
+    [SerializeField] private GameObject loadingPanel;
+
+    private Button button;
+    private bool isLoading;
+
+    private void Awake()
+    {
+        button = GetComponent<Button>();
+        button.onClick.AddListener(OnStartClicked);
+    }
+
+    private void OnDestroy()
+    {
+        if (button != null)
+        {
+            button.onClick.RemoveListener(OnStartClicked);
+        }
+    }
+
+    public void OnStartClicked()
+    {
+        if (isLoading) return;
+        isLoading = true;
+
+        button.interactable = false;
+
+        if (clickAudioSource != null)
+        {
+            clickAudioSource.Play();
+        }
+
+        if (loadingPanel != null)
+        {
+            loadingPanel.SetActive(true);
+        }
+
+        if (string.IsNullOrWhiteSpace(gameSceneName))
+        {
+            Debug.LogWarning("start_button: gameSceneName bos birakilmis.");
+            isLoading = false;
+            button.interactable = true;
+            return;
+        }
+
+        if (loadDelay > 0f)
+        {
+            Invoke(nameof(LoadTargetScene), loadDelay);
+        }
+        else
+        {
+            LoadTargetScene();
+        }
+    }
+
+    private void LoadTargetScene()
+    {
+        SceneManager.LoadScene(gameSceneName);
+    }
+}
